@@ -65,6 +65,7 @@ const STEAM_PAGES = new Set(
 	PAGES.filter((e) => e.startsWith("steam")).map((e) => e.replace("steam", "")),
 );
 const SELECTOR = /#([\w-]+)/g;
+const SELECTOR_WITH_MOD = /#([a-z_]+)_([\w-]+)/g;
 
 const cwd = process.cwd();
 
@@ -174,7 +175,7 @@ export const selectorReplacementPlugin: PluginCreator<PluginOptions> = (
 			}
 
 			rule.selector = rule.selector.replace(
-				/#([a-z_]+)_([\w-]+)/g,
+				SELECTOR_WITH_MOD,
 				(_, modName, className) => {
 					//return _;
 					const mod = map[modName];
