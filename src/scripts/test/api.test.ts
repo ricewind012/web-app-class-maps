@@ -2,14 +2,14 @@ import { describe, expect, it, test } from "bun:test";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { after } from "node:test";
-import type { Page } from "../src/api.ts";
-import { CLASS_MAP_URL_PART } from "../src/constants.ts";
+import type { Page } from "../api.ts";
+import { CLASS_MAP_URL_PART } from "../constants.ts";
 
 const originalArgv = process.argv.slice();
 process.argv = ["bun", "index.js", "steam"];
-const api = await import("../src/api.ts");
+const api = await import("../api.ts");
 process.argv = originalArgv;
-const { cachePath } = await import("../src/shared.ts");
+const { cachePath } = await import("../shared.ts");
 
 const { connection, getClassMap, run, runCdpFile, runWithResult, sleep } = api;
 

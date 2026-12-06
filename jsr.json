@@ -1,0 +1,12 @@
+{
+	"exports": {
+		"./postcss-plugins": "./src/postcss-plugins/src/index.ts",
+		"./scripts": "./src/api.ts"
+	},
+	"name": "web-app-class-maps",
+	"publish": {
+		"exclude": ["./src/scripts/cdp"],
+		"include": ["./scripts/dist/cdp", "./src"]
+	},
+	"version": "0.9.9"
+}

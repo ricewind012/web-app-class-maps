@@ -1,0 +1,5 @@
+{
+	"exclude": ["./src/cdp"],
+	"extends": "../../tsconfig.json",
+	"include": ["./src"]
+}

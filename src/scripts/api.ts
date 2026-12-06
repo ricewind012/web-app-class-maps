@@ -50,7 +50,7 @@ const classMaps = new Map<Page, ClassModuleMap>();
 
 export const connection: CDP.Client = await (() => {
 	// postcss-cli hangs because of cdp
-	const isPostcss = path.basename(process.argv[1]) === "postcss";
+	const isPostcss = process.argv[1].endsWith("postcss-cli/index.js");
 	if (isPostcss) {
 		return;
 	}

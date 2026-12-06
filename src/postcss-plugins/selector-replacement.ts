@@ -1,7 +1,7 @@
 import path from "node:path";
-import { getClassMap, type Page } from "@web-app-class-maps/scripts";
 import type { PluginCreator } from "postcss";
 import yargs from "yargs";
+import { getClassMap, type Page } from "../scripts/api.js";
 
 interface PluginOptions {
 	/**

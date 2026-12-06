@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import type { Rule } from "postcss";
 import postcss from "postcss";
-import { appendImportantPlugin } from "../src/append-important";
+import { appendImportantPlugin } from "../append-important.js";
 
 test("adds !important to declarations outside the ignore filter", async () => {
 	const input = `

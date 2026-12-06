@@ -2,10 +2,10 @@ import { afterAll, expect, mock, spyOn, test } from "bun:test";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { Page } from "@web-app-class-maps/scripts";
 import postcss from "postcss";
+import type { Page } from "../../scripts/api.js";
 
-mock.module("@web-app-class-maps/scripts", () => ({
+mock.module("../../scripts/api.js", () => ({
 	getClassMap: async () => {
 		return {
 			htmlpopupdialog: {
@@ -26,9 +26,9 @@ cwdSpy.mockReturnValue(tmpDir);
 
 const originalArgv = process.argv.slice();
 process.argv = ["bun", "postcss", "--base=src"];
-const { getClassMap } = await import("@web-app-class-maps/scripts");
+const { getClassMap } = await import("../../scripts/api.js");
 const { selectorReplacementPlugin } = await import(
-	"../src/selector-replacement"
+	"../selector-replacement.js"
 );
 process.argv = originalArgv;
 

@@ -6,6 +6,5 @@
 		"skipLibCheck": true,
 		"strictNullChecks": false,
 		"types": ["node"]
-	},
-	"include": ["./src"]
+	}
 }
