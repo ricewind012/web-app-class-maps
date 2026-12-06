@@ -1,6 +1,5 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import prettier from "prettier";
 import type { Page } from "../api.js";
 import { connection, run, runCdpFile, runWithResult, sleep } from "../api.js";
 import { CDP_FILES_PATH } from "../constants.js";
@@ -98,7 +97,9 @@ async function doTheThing(page: Page, conn: typeof connection) {
 	};
 
 	const preloadPath = path.join("preload", `${page}.js`);
-	const preloadExists = await fileExists(path.join(CDP_FILES_PATH, preloadPath));
+	const preloadExists = await fileExists(
+		path.join(CDP_FILES_PATH, preloadPath),
+	);
 	// Don't print "found no modules", since it's gonna be found later
 	if (preloadExists) {
 		await run(EXPRESSIONS.setPreloadExists, conn);
@@ -122,11 +123,8 @@ async function doTheThing(page: Page, conn: typeof connection) {
 	);
 
 	const filePath = path.join(cachePath, `${page}.json`);
-	const content = await prettier.format(JSON.stringify(output), {
-		parser: "json-stringify",
-	});
 	await fs.mkdir(cachePath, { recursive: true });
-	await fs.writeFile(filePath, content);
+	await fs.writeFile(filePath, JSON.stringify(output, null, 2));
 	console.log("Wrote %s/%s modules to %o", classModules, allModules, filePath);
 }
 
