@@ -1,4 +1,4 @@
-import path from "node:path";
+import { basename, join, parse, sep } from "node:path";
 import type { PluginCreator } from "postcss";
 import yargs from "yargs";
 import { getClassMap, type Page } from "../scripts/api.js";
@@ -43,9 +43,9 @@ export const selectorReplacementPlugin: PluginCreator<PluginOptions> = (
 ) => ({
 	async Once(css) {
 		const { file } = css.source.input;
-		const fileName = path.basename(file);
+		const fileName = basename(file);
 
-		const splitPath = file.split(path.sep);
+		const splitPath = file.split(sep);
 		// Steam stuff is scattered all across the websites, so make this
 		// consistent with others in the future, i.e. for Steam it can be
 		// "src/steam/web/apppage", "src/steam/client", for Discord just
@@ -64,17 +64,15 @@ export const selectorReplacementPlugin: PluginCreator<PluginOptions> = (
 			return;
 		}
 
-		const modName = path.parse(fileName).name;
+		const modName = parse(fileName).name;
 		const mod = map[modName];
 		if (!mod) {
 			console.error("[%s] no such module", fileName);
 			return;
 		}
 
-		const src = path.join(cwd, argv.base);
-		const skipFile = opts.ignore.some((e) =>
-			file.startsWith(path.join(src, e)),
-		);
+		const src = join(cwd, argv.base);
+		const skipFile = opts.ignore.some((e) => file.startsWith(join(src, e)));
 		if (skipFile) {
 			return;
 		}

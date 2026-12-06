@@ -1,5 +1,5 @@
-import fs from "node:fs/promises";
-import path from "node:path";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import postcss, { type PluginCreator } from "postcss";
 import { getClassMap, type Page } from "../api.js";
 import type { ClassModuleMap } from "../shared.js";
@@ -69,29 +69,23 @@ export async function execute(page: Page) {
 		.map((e) => ({ [e]: Object.keys(classes[e]) }))
 		.reduce((a, b) => Object.assign(a, b));
 
-	const files = await fs.readdir(process.cwd(), {
+	const files = await readdir(process.cwd(), {
 		encoding: "utf8",
 		recursive: true,
 	});
 	for (const file of files.filter((e) => e.endsWith(".css"))) {
-		await postcss([processFilePlugin()]).process(await fs.readFile(file), {
+		await postcss([processFilePlugin()]).process(await readFile(file), {
 			from: file,
 		});
 	}
 
-	await fs.mkdir(NEW_CSS_PATH, { recursive: true });
+	await mkdir(NEW_CSS_PATH, { recursive: true });
 	for (const mod of Object.keys(newFiles)) {
-		await fs.writeFile(
-			path.join(NEW_CSS_PATH, `${mod}.css`),
+		await writeFile(
+			join(NEW_CSS_PATH, `${mod}.css`),
 			newFiles[mod].join("\n\n"),
 		);
 	}
-	await fs.writeFile(
-		path.join(NEW_CSS_PATH, "_NOTFOUND.css"),
-		notFound.join("\n\n"),
-	);
-	await fs.writeFile(
-		path.join(NEW_CSS_PATH, "_UNSORTED.css"),
-		unsorted.join("\n\n"),
-	);
+	await writeFile(join(NEW_CSS_PATH, "_NOTFOUND.css"), notFound.join("\n\n"));
+	await writeFile(join(NEW_CSS_PATH, "_UNSORTED.css"), unsorted.join("\n\n"));
 }

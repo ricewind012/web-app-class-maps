@@ -1,7 +1,7 @@
 import { afterAll, expect, mock, spyOn, test } from "bun:test";
-import fs from "node:fs/promises";
-import os from "node:os";
-import path from "node:path";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import postcss from "postcss";
 import type { Page } from "../../scripts/api.js";
 
@@ -19,8 +19,8 @@ const CONTENT = `#HTMLPopupDialog { color: red; }`;
 const PAGE: Page = "steamclient";
 
 const pathForMap = (map: string) =>
-	path.join(tmpDir, "src", "steam", map, "htmlpopupdialog.css");
-const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "wacm-postcss-test-"));
+	join(tmpDir, "src", "steam", map, "htmlpopupdialog.css");
+const tmpDir = await mkdtemp(join(tmpdir(), "wacm-postcss-test-"));
 const cwdSpy = spyOn(process, "cwd");
 cwdSpy.mockReturnValue(tmpDir);
 
@@ -33,7 +33,7 @@ const { selectorReplacementPlugin } = await import(
 process.argv = originalArgv;
 
 afterAll(async () => {
-	await fs.rm(tmpDir, { force: true, recursive: true });
+	await rm(tmpDir, { force: true, recursive: true });
 	cwdSpy.mockRestore();
 });
 

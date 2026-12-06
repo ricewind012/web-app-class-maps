@@ -1,6 +1,6 @@
-import fs from "node:fs/promises";
-import os from "node:os";
-import path from "node:path";
+import { access, constants } from "node:fs/promises";
+import { homedir } from "node:os";
+import { join } from "node:path";
 import type CDP from "chrome-remote-interface";
 import cdp from "chrome-remote-interface";
 import type ProcessInfo from "find-process";
@@ -40,17 +40,17 @@ export const appInfo: Record<App, AppInfo> = {
 };
 
 const cacheDir = (() => {
-	const home = os.homedir();
+	const home = homedir();
 	switch (process.platform) {
 		case "win32":
-			return process.env.LOCALAPPDATA || path.join(home, "AppData", "Local");
+			return process.env.LOCALAPPDATA || join(home, "AppData", "Local");
 		case "darwin":
-			return path.join(home, "Library", "Caches");
+			return join(home, "Library", "Caches");
 		default:
-			return process.env.XDG_CACHE_HOME || path.join(home, ".cache");
+			return process.env.XDG_CACHE_HOME || join(home, ".cache");
 	}
 })();
-export const cachePath = path.join(cacheDir, "web-app-class-maps");
+export const cachePath = join(cacheDir, "web-app-class-maps");
 
 /**
  * Creates a CDP connection for a given target.
@@ -105,9 +105,9 @@ export async function createWebConnection(page: Page) {
  * @returns `true` if the file exists.
  */
 export async function fileExists(path: string) {
-	const { F_OK, R_OK, W_OK } = fs.constants;
+	const { F_OK, R_OK, W_OK } = constants;
 	try {
-		await fs.access(path, F_OK | R_OK | W_OK);
+		await access(path, F_OK | R_OK | W_OK);
 		return true;
 	} catch {
 		return false;

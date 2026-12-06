@@ -1,5 +1,5 @@
-import fs from "node:fs/promises";
-import path from "node:path";
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import type { Page } from "../api.js";
 import { connection, run, runCdpFile, runWithResult, sleep } from "../api.js";
 import { CDP_FILES_PATH } from "../constants.js";
@@ -92,14 +92,12 @@ async function getWebConn(page: Page) {
 
 async function doTheThing(page: Page, conn: typeof connection) {
 	const writeModules = async () => {
-		await runCdpFile(path.join("db", `${page}.js`), conn);
+		await runCdpFile(join("db", `${page}.js`), conn);
 		return await runCdpFile("class-modules.js", conn);
 	};
 
-	const preloadPath = path.join("preload", `${page}.js`);
-	const preloadExists = await fileExists(
-		path.join(CDP_FILES_PATH, preloadPath),
-	);
+	const preloadPath = join("preload", `${page}.js`);
+	const preloadExists = await fileExists(join(CDP_FILES_PATH, preloadPath));
 	// Don't print "found no modules", since it's gonna be found later
 	if (preloadExists) {
 		await run(EXPRESSIONS.setPreloadExists, conn);
@@ -122,9 +120,9 @@ async function doTheThing(page: Page, conn: typeof connection) {
 		conn,
 	);
 
-	const filePath = path.join(cachePath, `${page}.json`);
-	await fs.mkdir(cachePath, { recursive: true });
-	await fs.writeFile(filePath, JSON.stringify(output, null, 2));
+	const filePath = join(cachePath, `${page}.json`);
+	await mkdir(cachePath, { recursive: true });
+	await writeFile(filePath, JSON.stringify(output, null, 2));
 	console.log("Wrote %s/%s modules to %o", classModules, allModules, filePath);
 }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it, test } from "bun:test";
-import fs from "node:fs/promises";
-import path from "node:path";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { after } from "node:test";
 import type { Page } from "../api.ts";
 import { CLASS_MAP_URL_PART } from "../constants.ts";
@@ -15,7 +15,7 @@ const { connection, getClassMap, run, runCdpFile, runWithResult, sleep } = api;
 
 describe("getClassMap", () => {
 	const page: Page = "steamapppage";
-	const cacheFilePath = path.join(cachePath, `${page}.json`);
+	const cacheFilePath = join(cachePath, `${page}.json`);
 	const classMap = {
 		htmlpopupdialog: {
 			HTMLPopupDialog: "stuff",
@@ -29,13 +29,13 @@ describe("getClassMap", () => {
 			configurable: true,
 			value: originalFetch,
 		});
-		await fs.rm(cacheFilePath, { force: true });
+		await rm(cacheFilePath, { force: true });
 	});
 
 	it("fetches and caches a class map", async () => {
 		const fetchCalls: string[] = [];
 
-		await fs.rm(cacheFilePath, { force: true });
+		await rm(cacheFilePath, { force: true });
 		Object.defineProperty(globalThis, "fetch", {
 			configurable: true,
 			value: async (input: URL | RequestInfo) => {
@@ -49,14 +49,12 @@ describe("getClassMap", () => {
 		// cache, doesn't push to fetchCalls
 		expect(await getClassMap(page)).toEqual(classMap);
 		expect(fetchCalls).toEqual([`${CLASS_MAP_URL_PART}/${page}.json`]);
-		expect(JSON.parse(await fs.readFile(cacheFilePath, "utf8"))).toEqual(
-			classMap,
-		);
+		expect(JSON.parse(await readFile(cacheFilePath, "utf8"))).toEqual(classMap);
 	});
 
 	it("reads a fresh class map from disk cache", async () => {
-		await fs.mkdir(cachePath, { recursive: true });
-		await fs.writeFile(cacheFilePath, JSON.stringify(classMap));
+		await mkdir(cachePath, { recursive: true });
+		await writeFile(cacheFilePath, JSON.stringify(classMap));
 		Object.defineProperty(globalThis, "fetch", {
 			configurable: true,
 			value: async () => {

@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 
-import path from "node:path";
+import { basename } from "node:path";
 import { type App, connection, readScript, type ScriptFile } from "./api.js";
 import { getArgs } from "./shared.js";
 
@@ -14,7 +14,7 @@ const files: ScriptFile[] = [
 	"replace-old-classes",
 ];
 if (!apps.some((e) => app === e) || !files.some((e) => file === e)) {
-	console.error("Usage: %s <app> <script>", path.basename(process.argv[1]));
+	console.error("Usage: %s <app> <script>", basename(process.argv[1]));
 	console.error("Where <app>:\n%s", apps.map((e) => `- ${e}`).join("\n"));
 	console.error("Where <script>:\n%s", files.map((e) => `- ${e}`).join("\n"));
 	connection.close();

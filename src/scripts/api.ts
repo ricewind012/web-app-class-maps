@@ -1,5 +1,5 @@
-import fs from "node:fs/promises";
-import path from "node:path";
+import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import type CDP from "chrome-remote-interface";
 import type { Protocol } from "devtools-protocol";
 import {
@@ -72,11 +72,11 @@ export async function getClassMap(page: Page): Promise<ClassModuleMap> {
 	}
 
 	const DAY_MSEC = 86_400_000;
-	const cacheFilePath = path.join(cachePath, `${page}.json`);
-	const stat = await fs.stat(cacheFilePath).catch(() => {});
-	if (stat && Date.now() - stat.mtimeMs < DAY_MSEC) {
+	const cacheFilePath = join(cachePath, `${page}.json`);
+	const stats = await stat(cacheFilePath).catch(() => {});
+	if (stats && Date.now() - stats.mtimeMs < DAY_MSEC) {
 		const value: ClassModuleMap = JSON.parse(
-			await fs.readFile(cacheFilePath, "utf8"),
+			await readFile(cacheFilePath, "utf8"),
 		);
 		classMaps.set(page, value);
 		return value;
@@ -93,8 +93,8 @@ export async function getClassMap(page: Page): Promise<ClassModuleMap> {
 
 	const value: ClassModuleMap = JSON.parse(await resp.text());
 	// Cache for 24 hours so I don't fetch it all the time...
-	await fs.mkdir(cachePath, { recursive: true });
-	await fs.writeFile(cacheFilePath, JSON.stringify(value));
+	await mkdir(cachePath, { recursive: true });
+	await writeFile(cacheFilePath, JSON.stringify(value));
 	classMaps.set(page, value);
 	return value;
 }
@@ -103,7 +103,7 @@ export async function getClassMap(page: Page): Promise<ClassModuleMap> {
  * Loads a script by its name.
  */
 export function readScript(name: ScriptFile): Promise<Script> {
-	return import(`file://${path.join(SCRIPT_PATH, `${name}.js`)}`);
+	return import(`file://${join(SCRIPT_PATH, `${name}.js`)}`);
 }
 
 /**
@@ -147,7 +147,7 @@ export async function runCdpFile(
 	// biome-ignore lint/suspicious/noExplicitAny: Intentional
 ): Promise<any> {
 	return runWithResult(
-		await fs.readFile(path.join(CDP_FILES_PATH, file), "utf8"),
+		await readFile(join(CDP_FILES_PATH, file), "utf8"),
 		conn,
 	);
 }

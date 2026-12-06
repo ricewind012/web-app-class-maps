@@ -1,4 +1,4 @@
-import fs from "node:fs/promises";
+import { readdir, readFile, writeFile } from "node:fs/promises";
 import postcss, { type PluginCreator } from "postcss";
 import { type ClassModuleMap, fileExists } from "../shared.js";
 
@@ -37,10 +37,10 @@ selectorReplacerPlugin.postcss = true;
 
 const cwd = process.cwd();
 const oldClasses = JSON.parse(
-	await fs.readFile(OLD_CLASS_MAP_FILE, "utf8"),
+	await readFile(OLD_CLASS_MAP_FILE, "utf8"),
 ) as ClassModuleMap;
 const newClasses = JSON.parse(
-	await fs.readFile(CLASS_MAP_FILE, "utf8"),
+	await readFile(CLASS_MAP_FILE, "utf8"),
 ) as ClassModuleMap;
 const modules = Object.keys(oldClasses);
 const keys = modules
@@ -66,7 +66,7 @@ function findNewClassFromOld(oldName: string): string {
 }
 
 export async function execute() {
-	const files = await fs.readdir(cwd, { encoding: "utf8", recursive: true });
+	const files = await readdir(cwd, { encoding: "utf8", recursive: true });
 	for (const file of files.filter((e) => e.endsWith(".css"))) {
 		postcss([
 			selectorReplacerPlugin({
@@ -74,11 +74,11 @@ export async function execute() {
 				replace: (_, s) => findNewClassFromOld(s),
 			}),
 		])
-			.process(await fs.readFile(file), {
+			.process(await readFile(file), {
 				from: file,
 			})
 			.then(async ({ css }) => {
-				await fs.writeFile(file, css);
+				await writeFile(file, css);
 				console.log("[%s] done", file);
 			});
 	}
