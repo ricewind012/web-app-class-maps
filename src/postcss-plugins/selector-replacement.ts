@@ -58,6 +58,12 @@ export const selectorReplacementPlugin: PluginCreator<PluginOptions> = (
 			return;
 		}
 
+		const src = join(cwd, argv.base);
+		const skipFile = opts.ignore.some((e) => file.startsWith(join(src, e)));
+		if (skipFile) {
+			return;
+		}
+
 		const map = await getClassMap(resolvedPage);
 		if (!map) {
 			console.error("[%s] no such map", resolvedPage);
@@ -68,12 +74,6 @@ export const selectorReplacementPlugin: PluginCreator<PluginOptions> = (
 		const mod = map[modName];
 		if (!mod) {
 			console.error("[%s] no such module", fileName);
-			return;
-		}
-
-		const src = join(cwd, argv.base);
-		const skipFile = opts.ignore.some((e) => file.startsWith(join(src, e)));
-		if (skipFile) {
 			return;
 		}
 
