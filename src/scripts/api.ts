@@ -1,5 +1,5 @@
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import type CDP from "chrome-remote-interface";
 import type { Protocol } from "devtools-protocol";
 import {
@@ -50,7 +50,9 @@ const classMaps = new Map<Page, ClassModuleMap>();
 
 export const connection: CDP.Client = await (() => {
 	// postcss-cli hangs because of cdp
-	const isPostcss = process.argv[1].endsWith("postcss-cli/index.js");
+	const [, prog] = process.argv;
+	const isPostcss =
+		basename(prog) === "postcss" || prog.endsWith("postcss-cli/index.js");
 	if (isPostcss) {
 		return;
 	}
